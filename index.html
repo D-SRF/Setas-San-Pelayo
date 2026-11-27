@@ -105,6 +105,9 @@ details.sp>summary .bar{margin-top:4px}.bar i{height:8px;border-radius:4px}
 .dd{font-weight:700;font-size:.85rem;white-space:nowrap}.dw{font-size:.72rem;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dt{font-size:.78rem;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap}
 .dbody{padding:0 10px 8px}
+#cvw{position:relative}
+#cvs{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border-radius:10px;display:none}
+.satat{position:absolute;right:6px;bottom:4px;font-size:.58rem;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;max-width:80%;text-align:right}
 </style>
 </head>
 <body>
@@ -339,7 +342,7 @@ var c=cv.getContext("2d");rc=c;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w
 var R=+$("rad").value*KU,k=w/(2*R);kk=k;var v=rs.value,i0=(v===""||v==="all")?-1:+v,mx=1,x0=st.vx-R,x1=st.vx+R,y0=st.vy-R,y1=st.vy+R;
 if(v==="all"){mx=0.001;MF50.forEach(function(p){p.rv=rich(p);if(p.rv>mx)mx=p.rv})}
 var rel=$("rl").checked&&DEM.im;
-if(rel){c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(DEM.im,w/2+(DEM.ux0-2.5-st.vx)*k,w/2-(DEM.uy0+5*(DEM.ny-1)+2.5-st.vy)*k,5*DEM.nx*k,5*DEM.ny*k)}
+if(rel){c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";if(!window.SATON)c.drawImage(DEM.im,w/2+(DEM.ux0-2.5-st.vx)*k,w/2-(DEM.uy0+5*(DEM.ny-1)+2.5-st.vy)*k,5*DEM.nx*k,5*DEM.ny*k)}
 pa=[];
 MF50.forEach(function(p){var b=p.b;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)return;
 var path=new Path2D();p.r.forEach(function(r){r.forEach(function(q,i){var x=w/2+(q[0]-st.vx)*k,y=w/2-(q[1]-st.vy)*k;if(i)path.lineTo(x,y);else path.moveTo(x,y)});path.closePath()});
@@ -348,7 +351,7 @@ if(p.u=="Agua"||p.u=="Humedal")col="#4a90c2";else if(p.u=="Artificial")col="#8a8
 else if(v==="")col=HC[p.main]||"#9aa093";
 else if(v==="all"){col=ramp(p.rv/mx);al=1}
 else{q2=tw(p,i0)*fm(i0);col=q2<=0?"#b9bfb0":q2<30?"#f0e08a":q2<55?"#a6d86a":q2<75?"#3fa34d":"#0b5d2c";al=q2>0?1:.3}
-c.globalAlpha=al*(rel?.7:1);c.fillStyle=col;c.fill(path,"evenodd");c.globalAlpha=1;c.lineWidth=q2>=55?1.4:.5;c.strokeStyle=q2>=55?"rgba(5,50,20,.85)":"rgba(0,0,0,.22)";c.stroke(path);pa.push([p,path])});
+c.globalAlpha=al*(rel?.7:1)*(window.POLYA===undefined?1:window.POLYA);c.fillStyle=col;c.fill(path,"evenodd");c.globalAlpha=1;c.lineWidth=q2>=55?1.4:.5;c.strokeStyle=q2>=55?"rgba(5,50,20,.85)":"rgba(0,0,0,.22)";c.stroke(path);pa.push([p,path])});
 if(rel){c.lineCap="round";DEM.ct.forEach(function(q){var f=q[1],r5=q[0]%250==0;c.beginPath();c.moveTo(w/2+(f[0]-st.vx)*k,w/2-(f[1]-st.vy)*k);for(var j=2;j<f.length;j+=2)c.lineTo(w/2+(f[j]-st.vx)*k,w/2-(f[j+1]-st.vy)*k);c.strokeStyle=r5?"rgba(90,50,20,.85)":"rgba(110,70,30,.45)";c.lineWidth=r5?1.3:.7;c.stroke()});
 if(+$("rad").value<=3){c.font="10px sans-serif";c.lineWidth=3;DEM.lab.forEach(function(q){var X=w/2+(q[1]-st.vx)*k,Y=w/2-(q[2]-st.vy)*k;if(X<0||Y<0||X>w||Y>w)return;c.strokeStyle="rgba(255,255,255,.85)";c.strokeText(q[0],X,Y);c.fillStyle="#5a3214";c.fillText(q[0],X,Y)})}}
 if($("rd").checked){var O=OSM,X=function(a,i){return w/2+(a-st.vx)*k},Y=function(a){return w/2-(a-st.vy)*k};
@@ -375,7 +378,7 @@ c.strokeStyle="rgba(0,0,0,.6)";c.lineWidth=1;c.beginPath();c.moveTo(w/2-8,w/2);c
 var sl=.1;[.1,.2,.5,1,2].forEach(function(v){if(v*KU*k<=w*.4)sl=v});var L=sl*KU*k,sn=sl<1?Math.round(sl*1000)+" m":sl+" km";c.fillStyle="#111";c.fillRect(10,w-18,L,3);c.font="11px sans-serif";c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=3;c.strokeText(sn,10,w-24);c.fillText(sn,10,w-24);
 var g=ll(UX+st.vx*5,UY+st.vy*5),z={0.5:18,1:17,1.5:16,3:15,10:13}[$("rad").value]||14;
 $("sat").href="https://www.google.com/maps/@"+g[0].toFixed(5)+","+g[1].toFixed(5)+","+z+"z/data=!3m1!1e3";$("coo").textContent=g[0].toFixed(4)+", "+g[1].toFixed(4);
-rank()}
+rank();if(window.drawSat)drawSat()}
 function bar(l,v,t){return"<div class=rk><span>"+l+"</span><i><b style='width:"+Math.round(v)+"%'></b></i><em>"+t+"</em></div>"}
 function rank(){var v=rs.value,m=+sel.value,h="",o=Object.keys(HC);
 var sw=function(c,t){return"<span style='white-space:nowrap;margin-right:8px'><i style='display:inline-block;width:10px;height:10px;border-radius:2px;background:"+c+"'></i> "+t+"</span>"};
@@ -528,6 +531,96 @@ $("fcb").onclick=function(){var c=parseCoord($("fco").value);if(!c){$("fmsg").te
 var u=utmf(c[0],c[1]),x=(u[0]-UX)/5,y=(u[1]-UY)/5;if(Math.hypot(x-SPX,y-SPY)*5>14000){$("fmsg").textContent="Esas coordenadas est\u00e1n a m\u00e1s de 14 km de San Pelayo, fuera de la zona del mapa.";return}
 addFind(x,y);$("fco").value="";$("fmsg").textContent="Guardado en esas coordenadas."};
 
+</script>
+<script>/* === Mapa satelital real (PNOA/Esri) bajo las capas + GPS m\u00e1s fiable === */
+(function(){
+var SRC=window.SATSRC||{
+ pnoa:"https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}&format=image%2Fjpeg",
+ esri:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"};
+var ATT={pnoa:"Imagen: PNOA \u00a9 Instituto Geogr\u00e1fico Nacional de Espa\u00f1a (CC BY 4.0)",esri:"Imagen: Esri, Maxar, Earthstar Geographics"};
+var MAXZ={pnoa:19,esri:18};
+var cv=$("cv"),wrap=document.createElement("div");wrap.id="cvw";cv.parentNode.insertBefore(wrap,cv);
+var cs=document.createElement("canvas");cs.id="cvs";wrap.appendChild(cs);wrap.appendChild(cv);cv.style.position="relative";
+var at=document.createElement("div");at.className="satat";wrap.appendChild(at);
+var mode="off",pola=40,T={},tn=0,err=0,okc=0,fell=false,raf=0;
+try{mode=localStorage.getItem("sps_sat")||"pnoa";var pp=+localStorage.getItem("sps_pola");if(pp>=0&&pp<=100&&localStorage.getItem("sps_pola")!==null)pola=pp}catch(e){}
+if(!SRC[mode])mode="off";
+/* controles */
+var sel=document.createElement("select");sel.id="satsel";sel.setAttribute("aria-label","Fondo");
+[["off","Sin sat\u00e9lite"],["pnoa","Sat\u00e9lite PNOA (IGN)"],["esri","Sat\u00e9lite Esri"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];sel.appendChild(op)});
+sel.value=mode;$("rad").parentNode.insertBefore(sel,$("rad").nextSibling);
+var box=document.createElement("details");box.className="card";box.id="satd";
+box.innerHTML="<summary><b>Opciones del sat\u00e9lite</b> <span class=leg id=satst></span></summary><div class=bd><label class=leg style='display:flex;gap:8px;align-items:center'>Opacidad de bosques y capas <input type=range id=satpo min=0 max=100 value="+pola+" style='flex:1'><span id=satpv>"+pola+" %</span></label><div class=ctl><button class=chip id=satdl>Descargar la zona (sin cobertura)</button><button class=chip id=satcl>Borrar descargas</button></div><div class=leg id=satmsg>Las im\u00e1genes se cargan por internet. Para usarlas sin cobertura, desc\u00e1rgalas antes con conexi\u00f3n (hace falta la versi\u00f3n instalada).</div></div>";
+$("rleg").parentNode.insertBefore(box,$("rleg"));
+function stt(t){var e=$("satst");if(e)e.textContent=t}
+/* proyecci\u00f3n */
+function l2t(la,lo,z){var n=Math.pow(2,z),lr=la*Math.PI/180;return[(lo+180)/360*n,(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n]}
+function t2l(x,y,z){var n=Math.pow(2,z);return[Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,x/n*360-180]}
+function toPx(la,lo,w,k){var u=utmf(la,lo);return[w/2+((u[0]-UX)/5-st.vx)*k,w/2-((u[1]-UY)/5-st.vy)*k]}
+window._satpx=function(la,lo){var w=cv.clientWidth,R=+$("rad").value*KU;return toPx(la,lo,w,w/(2*R))};
+function url(z,x,y){return SRC[mode].replace("{z}",z).replace("{x}",x).replace("{y}",y)}
+function drawSat(){
+ window.SATON=(mode!=="off");window.POLYA=window.SATON?pola/100:1;
+ if(!window.SATON){cs.style.display="none";cv.style.background="";at.textContent="";return}
+ cs.style.display="block";cv.style.background="transparent";at.textContent=ATT[mode];
+ var w=cv.clientWidth||340,dpr=window.devicePixelRatio||1;if(cs.width!=cv.width)cs.width=cv.width;if(cs.height!=cv.height)cs.height=cv.height;
+ var c=cs.getContext("2d");c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cs.width,cs.height);
+ var R=+$("rad").value*KU,k=w/(2*R),cx=st.vx,cy=st.vy,la=[],lo=[];
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){var g=ll(UX+(cx+q[0]*R)*5,UY+(cy+q[1]*R)*5);la.push(g[0]);lo.push(g[1])});
+ var latc=(Math.max.apply(0,la)+Math.min.apply(0,la))/2,mpp=(2*R*5/w)/dpr;
+ var z=Math.round(Math.log(156543.03*Math.cos(latc*Math.PI/180)/mpp)/Math.LN2+.3);z=Math.max(11,Math.min(MAXZ[mode],z));
+ var a=l2t(Math.max.apply(0,la),Math.min.apply(0,lo),z),b=l2t(Math.min.apply(0,la),Math.max.apply(0,lo),z);
+ c.imageSmoothingEnabled=true;
+ for(var ty=Math.floor(a[1]);ty<=Math.floor(b[1]);ty++)for(var tx=Math.floor(a[0]);tx<=Math.floor(b[0]);tx++){
+  var key=mode+"/"+z+"/"+tx+"/"+ty,im=T[key];
+  if(!im){if(tn>500){T={};tn=0}im=T[key]=new Image();tn++;(function(im,key){im.onload=function(){im._ok=1;okc++;sched()};im.onerror=function(){im._er=1;err++;chk()}})(im,key);im.src=url(z,tx,ty)}
+  if(!im._ok)continue;
+  var tl=toPx.apply(0,t2l(tx,ty,z).concat([w,k])),tr=toPx.apply(0,t2l(tx+1,ty,z).concat([w,k])),bl=toPx.apply(0,t2l(tx,ty+1,z).concat([w,k]));
+  c.setTransform(dpr*(tr[0]-tl[0])/256,dpr*(tr[1]-tl[1])/256,dpr*(bl[0]-tl[0])/256,dpr*(bl[1]-tl[1])/256,dpr*tl[0],dpr*tl[1]);
+  c.drawImage(im,-.4,-.4,256.8,256.8)}
+ stt(okc?"":"cargando\u2026")}
+function sched(){if(!raf)raf=requestAnimationFrame(function(){raf=0;drawSat()})}
+function chk(){ if(okc===0&&err>=3&&!fell&&mode==="pnoa"){fell=true;mode="esri";sel.value="esri";err=0;T={};tn=0;stt("PNOA no responde; usando Esri");sched()}
+ else if(okc===0&&err>=3){stt("sin conexi\u00f3n o sin im\u00e1genes");cv.style.background=""} }
+window.drawSat=drawSat;
+sel.onchange=function(){mode=sel.value;try{localStorage.setItem("sps_sat",mode)}catch(e){}okc=0;err=0;fell=false;T={};tn=0;stt("");drawReal()};
+$("satpo").oninput=function(){pola=+this.value;$("satpv").textContent=pola+" %";try{localStorage.setItem("sps_pola",String(pola))}catch(e){}drawReal()};
+/* descarga de la zona para uso sin cobertura (v\u00eda service worker) */
+function tiles(){var out=[],c=[43.10639,-3.43519],R=3000,dla=R/111320,dlo=R/(111320*Math.cos(c[0]*Math.PI/180));
+ for(var z=13;z<=17;z++){var a=l2t(c[0]+dla,c[1]-dlo,z),b=l2t(c[0]-dla,c[1]+dlo,z);for(var x=Math.floor(a[0]);x<=Math.floor(b[0]);x++)for(var y=Math.floor(a[1]);y<=Math.floor(b[1]);y++)out.push([z,x,y])}return out}
+var dling=false;
+$("satdl").onclick=function(){var m=$("satmsg");
+ if(dling){dling=false;m.textContent="Descarga detenida.";return}
+ if(mode==="off"){m.textContent="Elige primero un sat\u00e9lite (PNOA o Esri).";return}
+ if(!(navigator.serviceWorker&&navigator.serviceWorker.controller)){m.textContent="Esto solo funciona en la versi\u00f3n instalada desde https (con el service worker activo). Abre la app instalada con conexi\u00f3n y vuelve a probar.";return}
+ var L=tiles(),i=0,ok=0,ko=0;dling=true;this.textContent="Detener descarga";var self=this;
+ function nxt(){if(!dling||i>=L.length){dling=false;self.textContent="Descargar la zona (sin cobertura)";m.textContent="Listo: "+ok+" im\u00e1genes guardadas"+(ko?" ("+ko+" fallaron)":"")+".";return}
+  var t=L[i++],im=new Image();im.onload=function(){ok++;prog()};im.onerror=function(){ko++;prog()};im.src=url(t[0],t[1],t[2])}
+ function prog(){m.textContent="Descargando "+(ok+ko)+" de "+L.length+"\u2026";nxt()}
+ for(var q=0;q<6;q++)nxt()};
+$("satcl").onclick=function(){if(window.caches)caches.delete("setas-tiles").then(function(){$("satmsg").textContent="Descargas borradas."});else $("satmsg").textContent="Este navegador no permite borrarlas desde aqu\u00ed."};
+/* cr\u00e9ditos */
+var nb=document.querySelector(".nt .bd");if(nb)nb.insertAdjacentHTML("beforeend","<p>Imagen de sat\u00e9lite: PNOA \u00a9 Instituto Geogr\u00e1fico Nacional de Espa\u00f1a (CC BY 4.0) o, como alternativa, Esri, Maxar, Earthstar Geographics.</p>");
+/* === GPS: esperar a una posici\u00f3n precisa === */
+var MS=window.GPSMAXMS||30000,GOOD=25;
+gpsOnce=function(cb,err2){
+ if(!navigator.geolocation){err2("Este navegador no ofrece localizaci\u00f3n.");return}
+ var best=null,done=false,wid=null,tm=null;
+ function say(t){$("rinfo").textContent=t;$("fmsg").textContent=t}
+ function fin(){if(done)return;done=true;clearTimeout(tm);if(wid!=null)navigator.geolocation.clearWatch(wid);if(best)cb(best);else err2("No he podido obtener la posici\u00f3n. Sal a cielo abierto y reint\u00e9ntalo.")}
+ tm=setTimeout(fin,MS);say("Buscando GPS\u2026");
+ wid=navigator.geolocation.watchPosition(function(p){var m=gpsMk(p);if(!best||m.acc<best.acc)best=m;
+   if(m.acc<=GOOD){fin();return}
+   say("Buscando GPS\u2026 precisi\u00f3n actual \u00b1"+(m.acc>=1000?(m.acc/1000).toFixed(1)+" km":Math.round(m.acc)+" m")+" (espero a bajar de "+GOOD+" m)")},
+  function(e){if(done)return;done=true;clearTimeout(tm);if(wid!=null)navigator.geolocation.clearWatch(wid);
+   err2(e.code==1?(location.protocol=="file:"?"Chrome y Brave no permiten la ubicaci\u00f3n en archivos locales (file://). Usa la versi\u00f3n instalada desde https o marca por coordenadas.":"Ubicaci\u00f3n bloqueada o denegada. Revisa el permiso del navegador en Android y el del sitio."):e.code==3?"El GPS tard\u00f3 demasiado. Sal a cielo abierto y reint\u00e9ntalo.":"No he podido obtener la posici\u00f3n (c\u00f3digo "+e.code+").")},
+  {enableHighAccuracy:true,maximumAge:0,timeout:MS})};
+var pend=0;
+$("fgps").onclick=function(){gpsOnce(function(m){
+ if(m.acc>100&&Date.now()-pend>20000){pend=Date.now();$("fmsg").textContent="Precisi\u00f3n baja (\u00b1"+Math.round(m.acc)+" m): el punto podr\u00eda estar lejos. Pulsa otra vez para guardarlo igualmente, o usa \u00abMarcar en el mapa\u00bb.";return}
+ pend=0;addFind(m.x,m.y);$("fmsg").textContent="Guardado en tu posici\u00f3n (\u00b1"+Math.round(m.acc)+" m)."},function(msg){$("fmsg").textContent=msg})};
+if(mode!=="off")setTimeout(function(){drawSat()},0);
+})();
 </script>
 <script>if("serviceWorker" in navigator&&(location.protocol=="https:"||location.hostname=="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 <script>/* === Recomendaciones del tiempo: lista de días y 3 mejores setas por día === */

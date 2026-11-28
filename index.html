@@ -127,7 +127,7 @@ details.sp>summary .bar{margin-top:4px}.bar i{height:8px;border-radius:4px}
 <div class="card" id="cell"></div>
 </section>
 <section id="vreal" hidden>
-<div class="ctl"><select id="rs" aria-label="Qué mostrar"></select><select id="rad" aria-label="Zoom (también con dos dedos)" title="Radio visible; en el mapa se cambia pellizcando"><option value="0.5">0,5 km</option><option value="1">1 km</option><option value="1.5">1,5 km</option><option value="3" selected>3 km</option><option value="10">10 km</option></select>
+<div class="ctl"><select id="rs" aria-label="Qué mostrar"></select><select id="rad" aria-label="Zoom (también con dos dedos)" title="Radio visible; en el mapa se cambia pellizcando"><option value="0.1">0,1 km</option><option value="0.25">0,25 km</option><option value="0.5">0,5 km</option><option value="1">1 km</option><option value="1.5">1,5 km</option><option value="3" selected>3 km</option><option value="10">10 km</option></select>
 <label class="tg"><input type="checkbox" id="rd" checked><span>Caminos</span></label><label class="tg"><input type="checkbox" id="rl" checked><span>Relieve</span></label><label class="tg"><input type="checkbox" id="ua" checked><span>Altitud</span></label><label class="tg"><input type="checkbox" id="im"><span>Sin mes</span></label></div>
 <canvas id="cv" style="width:100%;aspect-ratio:1;border-radius:10px;background:var(--lo);display:block;touch-action:none;cursor:grab"></canvas>
 <div class="ctl" style="margin-top:6px"><a class="chip" id="sat" target="_blank" rel="noopener" style="text-decoration:none">Satélite</a><button class="chip" id="home">San Pelayo</button><button class="chip" id="gps">Mi posición</button><span class="leg" style="margin:0">Centro: <span id="coo"></span></span></div>
@@ -263,7 +263,7 @@ var trees=s[2].split(",").map(function(k){return"<b>"+H[k][0]+"</b> ("+H[k][1]+"
 var alts=s[2].split(",").map(function(k){return H[k][2]}).slice(0,2).join(" / ");
 var ii=S.indexOf(s),mn=s[0].split(" (")[0],pr=(s[0].match(/\(([^)]*)\)/)||[])[1],sb=(mn==s[1].split(" /")[0]?"":"<i>"+s[1]+"</i>")+(pr?(mn==s[1].split(" /")[0]?"":" \u00b7 ")+pr:"");
 c.innerHTML="<summary><span class=gl>"+GL(ii)+"</span><span class=tt><b class=nm>"+mn+"</b><span class=sci>"+sb+"</span></span><span class=rt><span class='badge "+(sc==2?"b":sc==1?"a":"")+"'>"+(sc==2?"Pico":sc==1?"Posible":"Fuera")+"</span><span class=st>"+STR(ii)+"</span></span><div class=bar>"+bar+"</div><div class=mn>"+M.map(function(x){return"<span>"+x[0]+"</span>"}).join("")+"</div></summary><div class=bd>"+plate(ii)+gal(ii)+SEC("pin","D\u00f3nde",s[2].split(",").map(HBL).join("<br>")+"<br><span class=sci>Altitud: "+alts+"</span>")+SEC("bulb","Trucos",TIPS[ii])+SEC("knife","Recolecci\u00f3n",RC[ii]+STP(RCI[ii]))+SEC("pan","Cocina",STR(ii)+" "+CK[ii])+SEC("drop","Limpieza",LIM[ii]+STP(LMI[ii]))+NCH(ii)+"<button class='chip go'>Ver en el mapa</button></div>";
-c.querySelector(".go").onclick=function(){rs.value=String(S.indexOf(s));st.vx=SPX;st.vy=SPY;$("rad").selectedIndex=3;$("rinfo").innerHTML="";tab(2);window.scrollTo(0,0)};l.appendChild(c)})}
+c.querySelector(".go").onclick=function(){rs.value=String(S.indexOf(s));st.vx=SPX;st.vy=SPY;$("rad").value="3";$("rinfo").innerHTML="";tab(2);window.scrollTo(0,0)};l.appendChild(c)})}
 function ph(s){var n=s[1].split(" /")[0],g=function(q,t){return"<a href='https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q)+"' target=_blank rel=noopener>"+t+"</a>"};return g(n+" seta","completa")+" · "+g(n+" sombrero","sombrero")+" · "+g(n+" láminas poros pie","láminas/poros")+" · <a href='https://commons.wikimedia.org/w/index.php?search="+encodeURIComponent(n)+"&ns6=1' target=_blank rel=noopener>Wikimedia</a>"}
 var BD=[550,750,950,1150,1350],cs=null,ms=$("ms");
 var CE={S:[["en","qj","pr","pa","ri"],["en","qj","pl","pr","pa"],["pl","ps"],["ps","pa"]],U:[["qj","ri","pr","pa"],["rb","qj","pr","pa"],["hs","rb","ps"],["hs","ps"]]};
@@ -375,8 +375,8 @@ c.stroke();
 drawFinds(c,w,k);drawMe(c,w,k);var ox=w/2+(SPX-st.vx)*k,oy=w/2-(SPY-st.vy)*k;c.fillStyle="#c0392b";c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(ox,oy,6,0,7);c.fill();c.stroke();
 c.font="600 12px sans-serif";c.lineWidth=3;c.strokeStyle="rgba(255,255,255,.9)";c.fillStyle="#111";c.strokeText("San Pelayo",ox+10,oy+4);c.fillText("San Pelayo",ox+10,oy+4);
 c.strokeStyle="rgba(0,0,0,.6)";c.lineWidth=1;c.beginPath();c.moveTo(w/2-8,w/2);c.lineTo(w/2+8,w/2);c.moveTo(w/2,w/2-8);c.lineTo(w/2,w/2+8);c.stroke();
-var sl=.1;[.1,.2,.5,1,2].forEach(function(v){if(v*KU*k<=w*.4)sl=v});var L=sl*KU*k,sn=sl<1?Math.round(sl*1000)+" m":sl+" km";c.fillStyle="#111";c.fillRect(10,w-18,L,3);c.font="11px sans-serif";c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=3;c.strokeText(sn,10,w-24);c.fillText(sn,10,w-24);
-var g=ll(UX+st.vx*5,UY+st.vy*5),z={0.5:18,1:17,1.5:16,3:15,10:13}[$("rad").value]||14;
+var sl=.1;[.01,.02,.05,.1,.2,.5,1,2].forEach(function(v){if(v*KU*k<=w*.4)sl=v});var L=sl*KU*k,sn=sl<1?Math.round(sl*1000)+" m":sl+" km";c.fillStyle="#111";c.fillRect(10,w-18,L,3);c.font="11px sans-serif";c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=3;c.strokeText(sn,10,w-24);c.fillText(sn,10,w-24);
+var g=ll(UX+st.vx*5,UY+st.vy*5),z={0.1:20,0.25:19,0.5:18,1:17,1.5:16,3:15,10:13}[$("rad").value]||14;
 $("sat").href="https://www.google.com/maps/@"+g[0].toFixed(5)+","+g[1].toFixed(5)+","+z+"z/data=!3m1!1e3";$("coo").textContent=g[0].toFixed(4)+", "+g[1].toFixed(4);
 rank();if(window.drawSat)drawSat()}
 function bar(l,v,t){return"<div class=rk><span>"+l+"</span><i><b style='width:"+Math.round(v)+"%'></b></i><em>"+t+"</em></div>"}
@@ -662,7 +662,7 @@ function cardClone(i){
  Array.prototype.forEach.call($("list").children,function(d){var n=d.querySelector&&d.querySelector(".nm");if(!n)return;var t=n.textContent.trim();if(t!==full&&t!==main)return;var s=d.querySelector("summary");if(!s||s.textContent.indexOf(sci)<0)return;found=d});
  var c=found?found.cloneNode(true):null;$("all").checked=pa;$("q").value=pq;hab=ph;render();
  if(c){c.open=true;var g=c.querySelector(".go");if(g)g.onclick=function(){goMap(i)}}return c}
-function goMap(i,k,j){rs.value=String(i);st.vx=SPX;st.vy=SPY;$("rad").selectedIndex=3;$("rinfo").innerHTML="";
+function goMap(i,k,j){rs.value=String(i);st.vx=SPX;st.vy=SPY;$("rad").value="3";$("rinfo").innerHTML="";
  if(j!=null&&WX){var mo=+WX.d[+j].slice(5,7)-1;if(+sel.value!=mo){sel.value=String(mo);if(sel.onchange)sel.onchange()}}
  $("im").checked=false;tab(2);window.scrollTo(0,0)}
 host.addEventListener("toggle",function(e){var d=e.target;if(!d.classList||!d.classList.contains("day"))return;var j=+d.dataset.j;openDays[j]=d.open;
